@@ -1,0 +1,1106 @@
+openapi: '3.0.0'
+info:
+  version: '1.0.0'
+  title: 'Credit Ratings API'
+  contact:
+    name: 'FactSet Research Systems'
+    email: 'api@factset.com'
+    url: 'https://developer.factset.com/contact'
+  description: "Credit Ratings API provides Moody's credit ratings and related\ninformation, including outlooks and watch list status, across three\nclassification levels: Issuer Level, Issue Level, and Municipal Level.\nAll ratings content is sourced from Moody's.\n\nThis API enables users to retrieve:\n\n- Ratings at issuer, security, and municipal levels\n- Rating dates for tracking historical changes\n- Rating direction indicators (derived by FactSet from Moody's data)\n- Outlook and watch list status, with their dates\n"
+  license:
+    name: 'Apache License, Version 2.0'
+    url: 'https://www.apache.org/licenses/LICENSE-2.0'
+x-factset-sdk-has-main-example: true
+externalDocs:
+  description: 'API Documentation'
+  url: 'https://developer.factset.com/api-catalog/factset-credit-ratings-api'
+servers:
+  - url: 'https://api.factset.com/content/credit-ratings/v1'
+    description: 'Production'
+security:
+  - FactSetApiKey: []
+  - FactSetOAuth2: []
+tags:
+  - name: 'Moody''s Ratings'
+    description: 'Retrieve Moody''s rating information across issuer, issue, and municipal levels. Supports multiple identifier types and returns comprehensive rating data.'
+paths:
+  /moodys-ratings:
+    get:
+      tags:
+        - 'Moody''s Ratings'
+      summary: 'Get Moody''s ratings for requested entities at specified level(s).'
+      operationId: 'listMoodysRatings'
+      x-factset-sdk-main-example: true
+      description: "Retrieve rating information at the specified level for the requested\nentity or entities.\n\nSuccessful results are returned in `data`. Identifiers that cannot be\nprocessed are returned in the top-level `errors` array, with\n`source.parameter` set to the position of the identifier in `ids`\n(for example `ids[1]`). Pagination applies to `data` only.\n\n**Rating Levels**\n\n- **Issuer Level**: Works with any ID type (tickers, FactSet IDs, SEDOL,\n  ISIN, CUSIP). When a security identifier is used, ratings roll up to\n  the rating of the immediate issuer.\n- **Issue Level**: Works with security identifiers(-S), CUSIP, ISIN and SEDOL.\n- **Municipal Level**: Works with security identifiers(-S), CUSIP, ISIN and SEDOL.\n"
+      parameters:
+        - $ref: '#/components/parameters/ids'
+        - $ref: '#/components/parameters/level'
+        - $ref: '#/components/parameters/fields'
+        - $ref: '#/components/parameters/startDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/_paginationLimit'
+        - $ref: '#/components/parameters/_paginationOffset'
+      responses:
+        '200':
+          description: 'Successful response containing ratings for the requested entities at the specified level.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingsResponse'
+              examples:
+                Ratings for Issuer Level:
+                  $ref: '#/components/examples/ratingsExample'
+                Ratings for Issue Level:
+                  $ref: '#/components/examples/ratingsIssueExample'
+                Ratings for Municipal Level:
+                  $ref: '#/components/examples/ratingsMunicipalExample'
+                Ratings for Issuer and Issue Levels:
+                  $ref: '#/components/examples/ratingsIssuerIssueExample'
+                Ratings for Issuer and Municipal Levels:
+                  $ref: '#/components/examples/ratingsIssuerMunicipalExample'
+                Ratings for Issue and Municipal Levels:
+                  $ref: '#/components/examples/ratingsIssueMunicipalExample'
+                Ratings for all three Levels:
+                  $ref: '#/components/examples/ratingsAllLevelsExample'
+                Ratings for partial success:
+                  $ref: '#/components/examples/ratingsPartialExample'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+        - 'Moody''s Ratings'
+      summary: 'Get Moody''s ratings for a large list of entity IDs.'
+      description: "Retrieve rating information at the specified level for a large list of\nentity IDs.\n\n**Rating Levels**\n\n- **Issuer Level**: Works with any ID type (tickers, FactSet IDs, SEDOL,\n  ISIN, CUSIP). When a security identifier is used, ratings roll up to\n  the rating of the immediate issuer.\n- **Issue Level**: Works with security identifiers(-S), CUSIP, ISIN and SEDOL.\n- **Municipal Level**: Works with security identifiers(-S), CUSIP, ISIN and SEDOL.\n"
+      operationId: 'listMoodysRatingsForList'
+      requestBody:
+        required: true
+        description: 'The Ratings request body, allowing the user to specify a list of IDs and the rating level to retrieve.'
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatingsRequest'
+            examples:
+              Request for ratings:
+                $ref: '#/components/examples/postRatings'
+      responses:
+        '200':
+          description: 'Successful response containing ratings for the large list of entity IDs at the specified level.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingsResponse'
+              examples:
+                Ratings for Issuer Level:
+                  $ref: '#/components/examples/ratingsExample'
+                Ratings for Issue Level:
+                  $ref: '#/components/examples/ratingsIssueExample'
+                Ratings for Municipal Level:
+                  $ref: '#/components/examples/ratingsMunicipalExample'
+                Ratings for Issuer and Issue Levels:
+                  $ref: '#/components/examples/ratingsIssuerIssueExample'
+                Ratings for Issuer and Municipal Levels:
+                  $ref: '#/components/examples/ratingsIssuerMunicipalExample'
+                Ratings for Issue and Municipal Levels:
+                  $ref: '#/components/examples/ratingsIssueMunicipalExample'
+                Ratings for all three Levels:
+                  $ref: '#/components/examples/ratingsAllLevelsExample'
+                Ratings for partial success:
+                  $ref: '#/components/examples/ratingsPartialExample'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  securitySchemes:
+    FactSetOAuth2:
+      type: 'oauth2'
+      flows:
+        clientCredentials:
+          tokenUrl: 'https://auth.factset.com/as/token.oauth2'
+          scopes: {}
+    FactSetApiKey:
+      type: 'http'
+      scheme: 'basic'
+  schemas:
+    IdentifierResponseFields:
+      title: 'Common Identifier Response Fields'
+      description: 'Reusable component containing the standard `requestId` field used in response objects'
+      type: 'object'
+      additionalProperties: true
+      properties:
+        requestId:
+          description: 'The requested identifier sent as input.'
+          type: 'string'
+          example: '912810QM9'
+    RatingFieldsEnum:
+      title: 'Rating Field Names'
+      description: 'Supported field names for rating responses'
+      type: 'string'
+      enum:
+        - 'rating'
+        - 'ratingDate'
+        - 'ratingDirection'
+        - 'level'
+        - 'source'
+        - 'outlook'
+        - 'outlookDate'
+        - 'watchList'
+        - 'watchListDate'
+    RatingFields:
+      title: 'Rating Response Attributes'
+      description: "A specific set of attributes to return in the response. If omitted, all fields are returned.\n"
+      type: 'array'
+      items:
+        $ref: '#/components/schemas/RatingFieldsEnum'
+      maxItems: 9
+      uniqueItems: true
+    RatingDirectionItem:
+      title: 'Rating Direction'
+      description: 'The direction of the rating (derived, not provided by Moody''s). Compares the current rating to the previous rating value.  Common values: Affirm/Affirmed - rating has not changed, Downgrade/Downgraded - rating has lowered compared to previous rating, New - rating is new and the first rating for the ID, Upgrade/Upgraded - rating has increased compared to previous rating, and Withdrawn - rating has been Withdrawn'
+      type: 'string'
+      enum:
+        - 'Adjustment'
+        - 'Affirm'
+        - 'Confirm'
+        - 'Change in Scale'
+        - 'Definitive'
+        - 'Deleted'
+        - 'Downgrade'
+        - 'Modified'
+        - 'New'
+        - 'Notation'
+        - 'Not Rated'
+        - 'Postponed'
+        - 'Refinement'
+        - 'Reinstated'
+        - 'Unknown'
+        - 'Update'
+        - 'Upgrade'
+        - 'Withdrawn'
+        - 'Affirmed'
+        - 'Confirmed'
+        - 'Changed to definitive'
+        - 'Downgraded'
+        - 'Modified notation'
+        - 'New Mechanics'
+        - 'Original Mechanics'
+        - 'Postposed'
+        - 'Refined'
+        - 'Upgraded'
+        - null
+      example: 'Affirm'
+      nullable: true
+    OutlookItem:
+      title: 'Outlook'
+      description: 'A Moody''s rating outlook is an opinion regarding the likely rating direction over the medium term. Rating outlooks fall into four categories:`Positive`, `Negative`, `Stable`, and `Developing`. A designation of `Ratings Under Review` indicates that an issuer has one or more ratings under review, which overrides the outlook designation. A designation of `Withdrawn` indicates that an issuer has no active ratings to which an outlook is applicable. Rating outlooks are not assigned to all rated entities. In some cases, this will be indicated by `No Outlook`.'
+      type: 'string'
+      enum:
+        - 'Stable'
+        - 'Positive'
+        - 'Negative'
+        - 'Developing'
+        - 'No Outlook'
+        - 'Ratings Under Review'
+        - 'Withdrawn'
+        - null
+      example: 'Stable'
+      nullable: true
+    WatchlistItem:
+      title: 'Watchlist'
+      description: 'Indicates whether a rating is under consideration for potential change in the near term. A rating under review may be directed toward upgrade, downgrade, or in rare cases, direction uncertain. The review process may result in the rating being upgraded, downgraded, or confirmed without a change to the rating. Ratings under review are placed on Moody''s "Watchlist" or "On Watch" status.'
+      type: 'string'
+      enum:
+        - 'Possible Upgrade'
+        - 'Possible Downgrade'
+        - 'Confirm'
+        - 'Uncertain'
+        - 'On Review'
+        - 'Withdrawn'
+        - 'Off Watch'
+        - 'On Watch'
+        - null
+      example: 'Possible Upgrade'
+      nullable: true
+    IssuerRatingItem:
+      title: 'Issuer Level Rating Item'
+      type: 'object'
+      description: 'Issuer level rating information. Works with any ID type; security identifiers roll up to the rating of the immediate issuer.'
+      required:
+        - 'level'
+      properties:
+        level:
+          description: 'The rating level of this item. Use it to select the matching item when multiple levels are requested.'
+          type: 'string'
+          enum:
+            - 'ISSUER'
+          example: 'ISSUER'
+        source:
+          description: 'The provider of the rating data.'
+          type: 'string'
+          enum:
+            - 'Moody''s'
+          example: 'Moody''s'
+        rating:
+          description: 'The assigned rating code. Null when no rating is available.'
+          type: 'string'
+          example: 'Aaa'
+          nullable: true
+        ratingDate:
+          description: 'The date the rating was assigned in YYYY-MM-DD format.'
+          type: 'string'
+          format: 'date'
+          example: '2025-12-31'
+          nullable: true
+        ratingDirection:
+          $ref: '#/components/schemas/RatingDirectionItem'
+        outlook:
+          $ref: '#/components/schemas/OutlookItem'
+        outlookDate:
+          description: 'The date the outlook was assigned in YYYY-MM-DD format.'
+          type: 'string'
+          format: 'date'
+          example: '2025-12-31'
+          nullable: true
+        watchList:
+          $ref: '#/components/schemas/WatchlistItem'
+        watchListDate:
+          description: 'The date the watch list status was assigned in YYYY-MM-DD format.'
+          type: 'string'
+          format: 'date'
+          example: '2025-12-31'
+          nullable: true
+    IssueRatingItem:
+      title: 'Issue Level Rating Item'
+      type: 'object'
+      description: 'Issue (security) level rating information. Works with CUSIP, ISIN, or SEDOL.'
+      required:
+        - 'level'
+      properties:
+        level:
+          description: 'The rating level of this item.'
+          type: 'string'
+          enum:
+            - 'ISSUE'
+          example: 'ISSUE'
+        source:
+          description: 'The provider of the rating data.'
+          type: 'string'
+          enum:
+            - 'Moody''s'
+          example: 'Moody''s'
+        rating:
+          description: 'The assigned rating code.'
+          type: 'string'
+          example: 'Aaa'
+          nullable: true
+        ratingDate:
+          description: 'The date the rating was assigned in YYYY-MM-DD format.'
+          type: 'string'
+          format: 'date'
+          example: '2025-12-31'
+          nullable: true
+        ratingDirection:
+          $ref: '#/components/schemas/RatingDirectionItem'
+        outlook:
+          $ref: '#/components/schemas/OutlookItem'
+        outlookDate:
+          description: 'The date the outlook was assigned in YYYY-MM-DD format.'
+          type: 'string'
+          format: 'date'
+          example: '2025-12-31'
+          nullable: true
+        watchList:
+          $ref: '#/components/schemas/WatchlistItem'
+        watchListDate:
+          description: 'The date the watch list status was assigned in YYYY-MM-DD format.'
+          type: 'string'
+          format: 'date'
+          example: '2025-12-31'
+          nullable: true
+    MunicipalRatingItem:
+      title: 'Municipal Level Rating Item'
+      type: 'object'
+      description: 'Municipal level rating information. Works with CUSIP, ISIN, or SEDOL. Outlook fields are not available at this level.'
+      required:
+        - 'level'
+      properties:
+        level:
+          description: 'The rating level of this item.'
+          type: 'string'
+          enum:
+            - 'MUNICIPAL'
+          example: 'MUNICIPAL'
+        source:
+          description: 'The provider of the rating data.'
+          type: 'string'
+          enum:
+            - 'Moody''s'
+          example: 'Moody''s'
+        rating:
+          description: 'The assigned rating code.'
+          type: 'string'
+          example: 'Aaa'
+          nullable: true
+        ratingDate:
+          description: 'The date the rating was assigned in YYYY-MM-DD format.'
+          type: 'string'
+          format: 'date'
+          example: '2025-12-31'
+          nullable: true
+        ratingDirection:
+          $ref: '#/components/schemas/RatingDirectionItem'
+        watchList:
+          $ref: '#/components/schemas/WatchlistItem'
+        watchListDate:
+          description: 'The date the watch list status was assigned in YYYY-MM-DD format.'
+          type: 'string'
+          format: 'date'
+          example: '2025-12-31'
+          nullable: true
+    RatingItem:
+      title: 'Rating Item'
+      description: 'Rating information for one level. The `level` property identifies which of the three level schemas applies.'
+      anyOf:
+        - $ref: '#/components/schemas/IssuerRatingItem'
+        - $ref: '#/components/schemas/IssueRatingItem'
+        - $ref: '#/components/schemas/MunicipalRatingItem'
+      discriminator:
+        propertyName: 'level'
+        mapping:
+          ISSUER: '#/components/schemas/IssuerRatingItem'
+          ISSUE: '#/components/schemas/IssueRatingItem'
+          MUNICIPAL: '#/components/schemas/MunicipalRatingItem'
+    RequestMeta:
+      type: 'object'
+      description: 'meta definition for pagination'
+      properties:
+        pagination:
+          $ref: '#/components/schemas/RequestPagination'
+    RequestPagination:
+      type: 'object'
+      description: 'Object defining the pagination attributes for an endpoint request.'
+      properties:
+        limit:
+          type: 'integer'
+          format: 'int32'
+          description: 'The maximum number of records to return. The default is 20.'
+          example: 100
+          minimum: 1
+          maximum: 500
+          default: 20
+        offset:
+          type: 'integer'
+          format: 'int32'
+          description: 'The number of records to skip before the first record to return. The default is 0.'
+          minimum: 0
+          maximum: 2147483647
+          example: 0
+          default: 0
+    ResponseMeta:
+      title: 'Response Meta'
+      description: 'Metadata object for the API response.'
+      type: 'object'
+      properties:
+        pagination:
+          $ref: '#/components/schemas/ResponsePagination'
+    ResponsePagination:
+      title: 'Pagination'
+      description: 'Pagination object for the API response.'
+      type: 'object'
+      properties:
+        total:
+          description: 'Total number of successful records in `data` for a particular query. Records in `errors` are not counted.'
+          type: 'integer'
+          format: 'int32'
+        isEstimatedTotal:
+          description: 'Boolean value that represents whether the total count of records returned is exact or an estimate. This is defaulted to False as the API should always return the exact count.'
+          type: 'boolean'
+    RatingLevels:
+      title: 'Rating Levels'
+      description: 'One or more rating levels to retrieve. Multiple levels can be selected at once.'
+      type: 'array'
+      items:
+        type: 'string'
+        enum:
+          - 'ISSUER'
+          - 'ISSUE'
+          - 'MUNICIPAL'
+      minItems: 1
+      maxItems: 3
+      uniqueItems: true
+      example:
+        - 'ISSUER'
+        - 'ISSUE'
+    StartDate:
+      title: 'Start Date'
+      description: 'The start date of the requested date range in YYYY-MM-DD format. Ratings with a rating date on or after this date are returned.'
+      type: 'string'
+      format: 'date'
+      example: '2026-01-01'
+    EndDate:
+      title: 'End Date'
+      description: 'The end date of the requested date range in YYYY-MM-DD format. Ratings with a rating date on or before this date are returned.'
+      type: 'string'
+      format: 'date'
+      example: '2026-10-29'
+    Ids:
+      type: 'array'
+      items:
+        type: 'string'
+      minItems: 1
+      maxItems: 100
+      description: 'Comma-separated list of identifiers to retrieve ratings for (maximum 100 per request). Accepted identifier types: FactSet entity IDs (-E), FactSet security IDs (-S), tickers (for example `AAPL-US`), CUSIP, SEDOL, and ISIN. Entity identifiers return ratings at `level=ISSUER` only; for `ISSUE` and `MUNICIPAL` they return an item with `rating` set to `null`. Security identifiers (CUSIP, ISIN, SEDOL) are valid for all levels; at `ISSUER` level they return the rating of the security''s immediate issuer. <p><strong>IDs limit</strong> = 100 per request.</p>'
+      example:
+        - '912810QM9'
+        - '917310GE5'
+    RatingsRequest:
+      title: 'Ratings Request'
+      description: 'Ratings Request'
+      type: 'object'
+      properties:
+        data:
+          description: 'Request payload containing the list of entity identifiers and optional filter parameters'
+          type: 'object'
+          properties:
+            ids:
+              $ref: '#/components/schemas/Ids'
+            level:
+              $ref: '#/components/schemas/RatingLevels'
+            fields:
+              $ref: '#/components/schemas/RatingFields'
+            startDate:
+              $ref: '#/components/schemas/StartDate'
+            endDate:
+              $ref: '#/components/schemas/EndDate'
+          required:
+            - 'ids'
+            - 'level'
+        meta:
+          $ref: '#/components/schemas/RequestMeta'
+      required:
+        - 'data'
+    RatingsResponse:
+      type: 'object'
+      title: 'Ratings Response'
+      description: 'Response containing an array of ratings for successfully processed identifiers, plus errors for identifiers that could not be processed.'
+      properties:
+        data:
+          description: 'Array of Ratings Objects for successfully processed identifiers'
+          type: 'array'
+          items:
+            $ref: '#/components/schemas/Ratings'
+        errors:
+          description: 'Array of errors for identifiers that could not be processed. Empty or omitted when all identifiers succeed.'
+          type: 'array'
+          items:
+            $ref: '#/components/schemas/RatingsError'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+    Ratings:
+      title: 'Ratings Object'
+      type: 'object'
+      description: 'Rating information for an entity at the specified level'
+      allOf:
+        - $ref: '#/components/schemas/IdentifierResponseFields'
+        - type: 'object'
+          properties:
+            items:
+              description: 'Array of rating items for the given requestId.'
+              type: 'array'
+              items:
+                $ref: '#/components/schemas/RatingItem'
+    RatingsError:
+      title: 'Ratings Error'
+      description: 'Error for one requested identifier. Failed identifiers are listed here instead of in `data`, and do not count toward `meta.pagination`.'
+      allOf:
+        - $ref: '#/components/schemas/ErrorObject'
+        - type: 'object'
+          required:
+            - 'source'
+          properties:
+            source:
+              $ref: '#/components/schemas/ErrorSource'
+    ErrorSource:
+      title: 'Error Source'
+      description: 'Location of the input that caused the error.'
+      type: 'object'
+      properties:
+        parameter:
+          description: 'The query parameter, with array index notation for list parameters (for example `ids[1]`).'
+          type: 'string'
+          example: 'ids[1]'
+        value:
+          description: 'The input value that caused the error.'
+          type: 'string'
+          example: 'INVALID-ID'
+    ErrorResponse:
+      type: 'object'
+      title: 'Error Response'
+      description: 'Default Error Response'
+      properties:
+        errors:
+          type: 'array'
+          description: 'An array containing errors'
+          items:
+            $ref: '#/components/schemas/ErrorObject'
+    ErrorObject:
+      type: 'object'
+      required:
+        - 'code'
+        - 'title'
+        - 'detail'
+      description: 'Error object containing status code, error message, and detailed explanation'
+      nullable: true
+      properties:
+        code:
+          description: 'Machine-readable error code indicating the error category. Common values are requestBodyInvalid, notAuthenticated, notAuthorized, notFound, endpointNotFound, parameterError, quantityLimitsExceeded, genericServerError'
+          type: 'string'
+          example: 'parameterError'
+        title:
+          description: 'The plain text error message'
+          type: 'string'
+          example: 'Unprocessable Entity'
+        id:
+          type: 'string'
+          format: 'uuid'
+          description: 'Unique error instance identifier for tracking'
+        detail:
+          description: 'Error details explanation'
+          type: 'string'
+          example: 'The parameter ''ids'' is required and may not be empty.'
+  parameters:
+    ids:
+      name: 'ids'
+      in: 'query'
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+        minItems: 1
+        maxItems: 100
+      required: true
+      explode: false
+      description: 'Comma-separated list of identifiers to retrieve ratings for (maximum 100 per request). Accepted identifier types: FactSet entity IDs (-E), FactSet security IDs (-S), tickers (for example `AAPL-US`), CUSIP, SEDOL, and ISIN. Entity identifiers return ratings at `level=ISSUER` only; for `ISSUE` and `MUNICIPAL` they return an item with `rating` set to `null`. Security identifiers (CUSIP, ISIN, SEDOL) are valid for all levels; at `ISSUER` level they return the rating of the security''s immediate issuer. <p><strong>IDs limit</strong> = 100 per request.</p> <p>Make note, <strong>GET</strong> Method URL request lines are limited to a total length of 2000 bytes. In cases where your request approaches this size, it’s advised to use the respective “POST” method to avoid URL-length constraints.</p>'
+      examples:
+        oneId:
+          summary: 'One Entity Identifier'
+          value:
+            - '09KR14-E'
+        multipleIds:
+          summary: 'Multiple Entity Identifiers'
+          value:
+            - '09KR14-E'
+            - 'GOOGL-US'
+    level:
+      name: 'level'
+      in: 'query'
+      required: true
+      explode: false
+      schema:
+        $ref: '#/components/schemas/RatingLevels'
+      description: "Comma-separated list of rating levels to return (for example `ISSUER,ISSUE`).\n\n  * `ISSUER`: Moody's rating of the issuing entity. Accepts any identifier type.\n  * `ISSUE`: rating of the individual security. Requires a security identifier.\n  * `MUNICIPAL`: rating of a municipal security. Requires a security identifier.\n  \nIf a level does not apply to an identifier, the item for that level is returned with `rating` and other rating fields set to `null`. This means the level does not apply to the identifier, not that no rating is available. Level-not-applicable items are not errors and are not listed in `errors`."
+      examples:
+        oneLevel:
+          summary: 'One Level'
+          value:
+            - 'ISSUER'
+        multipleLevels:
+          summary: 'Multiple Levels'
+          value:
+            - 'ISSUER'
+            - 'ISSUE'
+            - 'MUNICIPAL'
+    _paginationLimit:
+      name: '_paginationLimit'
+      in: 'query'
+      description: 'Maximum number of successful ratings in `data` to return per page. Identifiers in `errors` do not count toward this limit.'
+      required: false
+      style: 'form'
+      explode: false
+      schema:
+        type: 'integer'
+        default: 20
+        maximum: 500
+    _paginationOffset:
+      name: '_paginationOffset'
+      in: 'query'
+      description: 'Specifies the starting point for pagination. This parameter is used to identify the beginning of next set of results. Counts successful ratings in `data` only.'
+      required: false
+      style: 'form'
+      explode: false
+      schema:
+        type: 'integer'
+        default: 0
+    startDate:
+      name: 'startDate'
+      in: 'query'
+      required: false
+      style: 'form'
+      explode: false
+      description: 'The start date of the requested date range in YYYY-MM-DD format. Ratings with a rating date on or after this date are returned.'
+      schema:
+        $ref: '#/components/schemas/StartDate'
+    endDate:
+      name: 'endDate'
+      in: 'query'
+      required: false
+      style: 'form'
+      explode: false
+      description: 'The end date of the requested date range in YYYY-MM-DD format. Ratings with a rating date on or before this date are returned.'
+      schema:
+        $ref: '#/components/schemas/EndDate'
+    fields:
+      name: 'fields'
+      in: 'query'
+      required: false
+      description: "A specific set of attributes to return in the response.\nIf omitted, all fields are returned.\n\nAvailable values : rating, ratingDate, ratingDirection, level, source, outlook, outlookDate, watchList, watchListDate\n"
+      explode: false
+      schema:
+        $ref: '#/components/schemas/RatingFields'
+  responses:
+    BadRequest:
+      description: 'Bad Request. The request is malformed and cannot be parsed. Please review the "detail" for more details.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Bad Request - Malformed Query String:
+              $ref: '#/components/examples/badRequestMalformedQuery'
+    Unauthorized:
+      description: 'Unauthenticated USERNAME-SERIAL. Ensure you are logged in and have successfully generated an API KEY for the IP range you are connecting from. For more help, select the **Report Issue** in the top right corner of this Developer Portal specification card and choose Connectivity 401 or 403 Responses.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            User Authentication - Failed:
+              $ref: '#/components/examples/unauthenticated'
+    Forbidden:
+      description: 'The USERNAME-SERIAL attempted to request the endpoint is not authorized to access. The request was a legal request, but the server is refusing to respond. Please reach out to FactSet Account Team for assistance with authorization.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Forbidden:
+              $ref: '#/components/examples/forbidden'
+    NotFound:
+      description: 'The requested endpoint was not found.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Not Found - Endpoint Not Found:
+              $ref: '#/components/examples/notFound'
+    UnsupportedMediaType:
+      description: 'Unsupported Media Type. This error may be returned when the caller sends a resource in a format that is not accepted by the server. This can be fixed by ensuring that Content-Type header is set to the correct value. In this instance, "application/json" would be the appropriate value.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Unsupported Media Type:
+              $ref: '#/components/examples/unsupportedMediaType'
+    UnprocessableEntity:
+      description: "Unprocessable Entity. Your request data was syntactically correct but semantically invalid.\nCheck the required parameters and their value constraints.\n"
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Unprocessable Entity - Missing Required Parameter:
+              $ref: '#/components/examples/unprocessableEntityMissingParameter'
+            Unprocessable Entity - Invalid Parameter:
+              $ref: '#/components/examples/unprocessableEntityInvalidParameter'
+            Unprocessable Entity - Limit Exceeded:
+              $ref: '#/components/examples/unprocessableEntity'
+    TooManyRequests:
+      description: 'Too Many Requests. The rate limit of 10 requests per second or 10 concurrent requests per user was exceeded.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Too Many Requests:
+              $ref: '#/components/examples/tooManyRequests'
+    NotAcceptable:
+      description: 'Not Acceptable. The request''s Accept header doesn''t match a supported media type.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Not Acceptable:
+              $ref: '#/components/examples/notAcceptable'
+    InternalServerError:
+      description: 'Internal Server Error.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Internal Server Error - Not Writable:
+              $ref: '#/components/examples/notWritable'
+            Internal Server Error - General Exception:
+              $ref: '#/components/examples/generalException'
+  examples:
+    postRatings:
+      description: 'Request payload example for Ratings endpoint with entity IDs and rating level'
+      summary: 'Ratings request object'
+      value:
+        data:
+          ids:
+            - '09KR14-E'
+            - 'GOOGL-US'
+          level:
+            - 'ISSUER'
+            - 'ISSUE'
+          startDate: '2026-01-01'
+          endDate: '2026-10-29'
+        meta:
+          pagination:
+            limit: 100
+            offset: 0
+    ratingsExample:
+      description: 'Example response from the Ratings endpoint showing rating information at the specified level'
+      summary: 'Successful Ratings response for one successful entity'
+      value:
+        data:
+          - requestId: '09KR14-E'
+            items:
+              - level: 'ISSUER'
+                source: 'Moody''s'
+                rating: 'B3'
+                ratingDate: '2026-04-20'
+                ratingDirection: 'Affirm'
+                outlook: 'Positive'
+                outlookDate: '2026-04-20'
+                watchList: null
+                watchListDate: '2026-04-20'
+        meta:
+          pagination:
+            total: 1
+            isEstimatedTotal: false
+    ratingsIssueExample:
+      description: 'Example response for level=ISSUE, returning issue (security) level ratings.'
+      summary: 'Issue Level ratings'
+      value:
+        data:
+          - requestId: '912810QM9'
+            items:
+              - level: 'ISSUE'
+                source: 'Moody''s'
+                rating: 'A3'
+                ratingDate: '2025-11-15'
+                ratingDirection: 'Affirmed'
+                outlook: null
+                outlookDate: null
+                watchList: 'Possible Downgrade'
+                watchListDate: '2025-11-15'
+        meta:
+          pagination:
+            total: 1
+            isEstimatedTotal: false
+    ratingsMunicipalExample:
+      description: 'Example response for level=MUNICIPAL, returning municipal level ratings. Outlook fields are not available at this level.'
+      summary: 'Municipal Level ratings'
+      value:
+        data:
+          - requestId: '912810QM9'
+            items:
+              - level: 'MUNICIPAL'
+                source: 'Moody''s'
+                rating: 'Aa3'
+                ratingDate: '2025-10-01'
+                ratingDirection: 'New'
+                watchList: null
+                watchListDate: '2025-10-01'
+        meta:
+          pagination:
+            total: 1
+            isEstimatedTotal: false
+    ratingsIssuerIssueExample:
+      description: 'Example response for level=ISSUER,ISSUE, returning one item per requested level.'
+      summary: 'Issuer Level and Issue Level ratings'
+      value:
+        data:
+          - requestId: '06364D-E'
+            items:
+              - level: 'ISSUER'
+                source: 'Moody''s'
+                rating: 'Baa1'
+                ratingDate: '2025-12-31'
+                ratingDirection: 'Downgrade'
+                outlook: 'Stable'
+                outlookDate: '2025-12-31'
+                watchList: 'Possible Upgrade'
+                watchListDate: '2025-12-31'
+              - level: 'ISSUE'
+                source: 'Moody''s'
+                rating: 'A3'
+                ratingDate: '2025-11-15'
+                ratingDirection: 'Affirmed'
+                outlook: null
+                outlookDate: null
+                watchList: 'Possible Downgrade'
+                watchListDate: '2025-11-15'
+        meta:
+          pagination:
+            total: 1
+            isEstimatedTotal: false
+    ratingsIssuerMunicipalExample:
+      description: 'Example response for level=ISSUER,MUNICIPAL, returning one item per requested level.'
+      summary: 'Issuer Level and Municipal Level ratings'
+      value:
+        data:
+          - requestId: '06364D-E'
+            items:
+              - level: 'ISSUER'
+                source: 'Moody''s'
+                rating: 'Baa1'
+                ratingDate: '2025-12-31'
+                ratingDirection: 'Downgrade'
+                outlook: 'Stable'
+                outlookDate: '2025-12-31'
+                watchList: 'Possible Upgrade'
+                watchListDate: '2025-12-31'
+              - level: 'MUNICIPAL'
+                source: 'Moody''s'
+                rating: 'Aa3'
+                ratingDate: '2025-10-01'
+                ratingDirection: 'New'
+                watchList: null
+                watchListDate: '2025-10-01'
+        meta:
+          pagination:
+            total: 1
+            isEstimatedTotal: false
+    ratingsIssueMunicipalExample:
+      description: 'Example response for level=ISSUE,MUNICIPAL, returning one item per requested level.'
+      summary: 'Issue Level and Municipal Level ratings'
+      value:
+        data:
+          - requestId: '912810QM9'
+            items:
+              - level: 'ISSUE'
+                source: 'Moody''s'
+                rating: 'A3'
+                ratingDate: '2025-11-15'
+                ratingDirection: 'Affirmed'
+                outlook: null
+                outlookDate: null
+                watchList: 'Possible Downgrade'
+                watchListDate: '2025-11-15'
+              - level: 'MUNICIPAL'
+                source: 'Moody''s'
+                rating: 'Aa3'
+                ratingDate: '2025-10-01'
+                ratingDirection: 'New'
+                watchList: null
+                watchListDate: '2025-10-01'
+        meta:
+          pagination:
+            total: 1
+            isEstimatedTotal: false
+    ratingsAllLevelsExample:
+      description: 'Example response for level=ISSUER,ISSUE,MUNICIPAL, returning one item per requested level.'
+      summary: 'Issuer, Issue and Municipal Level ratings'
+      value:
+        data:
+          - requestId: '06364D-E'
+            items:
+              - level: 'ISSUER'
+                source: 'Moody''s'
+                rating: 'Baa1'
+                ratingDate: '2025-12-31'
+                ratingDirection: 'Downgrade'
+                outlook: 'Stable'
+                outlookDate: '2025-12-31'
+                watchList: 'Possible Upgrade'
+                watchListDate: '2025-12-31'
+              - level: 'ISSUE'
+                source: 'Moody''s'
+                rating: 'A3'
+                ratingDate: '2025-11-15'
+                ratingDirection: 'Affirmed'
+                outlook: null
+                outlookDate: null
+                watchList: 'Possible Downgrade'
+                watchListDate: '2025-11-15'
+              - level: 'MUNICIPAL'
+                source: 'Moody''s'
+                rating: 'Aa3'
+                ratingDate: '2025-10-01'
+                ratingDirection: 'New'
+                watchList: null
+                watchListDate: '2025-10-01'
+        meta:
+          pagination:
+            total: 1
+            isEstimatedTotal: false
+    ratingsPartialExample:
+      description: 'Partial success response with mixed valid and invalid request identifiers.'
+      summary: 'Successful Ratings response for partially successful identifiers'
+      value:
+        data:
+          - requestId: '06364D-E'
+            items:
+              - level: 'ISSUER'
+                source: 'Moody''s'
+                rating: 'Baa1'
+                ratingDate: '2025-12-31'
+                ratingDirection: 'Downgrade'
+                outlook: 'Stable'
+                outlookDate: '2025-12-31'
+                watchList: 'Possible Upgrade'
+                watchListDate: '2025-12-31'
+        errors:
+          - code: 'notFound'
+            title: 'Not Found'
+            id: '8b52c1f9-5b92-4e2c-a4b5-41d78d8c02d1'
+            detail: 'The requested identifier ''INVALID-ID'' could not be resolved to a valid entity.'
+            source:
+              parameter: 'ids[1]'
+              value: 'INVALID-ID'
+        meta:
+          pagination:
+            total: 1
+            isEstimatedTotal: false
+    badRequestMalformedQuery:
+      description: 'Example response for a query string that cannot be parsed'
+      summary: 'Bad Request - Malformed Query String'
+      value:
+        errors:
+          - code: 'requestBodyInvalid'
+            title: 'Bad Request'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The query string could not be parsed.'
+    unauthenticated:
+      description: 'Example response for an unauthenticated request'
+      summary: 'User Authentication Failed'
+      value:
+        errors:
+          - code: 'notAuthenticated'
+            title: 'Unauthorized'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'Unauthenticated USERNAME-SERIAL. Ensure you are logged in and have successfully generated an API KEY for the IP range you are connecting from.'
+    forbidden:
+      description: 'Example response for a forbidden request due to insufficient permissions'
+      summary: 'Forbidden'
+      value:
+        errors:
+          - code: 'notAuthorized'
+            title: 'Forbidden'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The USERNAME-SERIAL attempted to request the endpoint is not authorized to access.'
+    notFound:
+      description: 'Example response when the requested endpoint does not exist'
+      summary: 'Endpoint Not Found'
+      value:
+        errors:
+          - code: 'endpointNotFound'
+            title: 'Not Found'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The requested endpoint does not exist.'
+    unsupportedMediaType:
+      description: 'Example response when the Content-Type header is not set to application/json'
+      summary: 'Unsupported Media Type'
+      value:
+        errors:
+          - code: 'unsupportedMediaType'
+            title: 'Unsupported Media Type'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The Content-Type header must be set to application/json.'
+    unprocessableEntityMissingParameter:
+      description: 'Example response for a request missing a required parameter'
+      summary: 'Unprocessable Entity - Missing Required Parameter'
+      value:
+        errors:
+          - code: 'parameterError'
+            title: 'Unprocessable Entity'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The parameter ids is required and may not be empty.'
+    unprocessableEntityInvalidParameter:
+      description: 'Example response for a request with an invalid parameter value'
+      summary: 'Unprocessable Entity - Invalid Parameter'
+      value:
+        errors:
+          - code: 'parameterError'
+            title: 'Unprocessable Entity'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The parameter fields contains an invalid field name.'
+    unprocessableEntity:
+      description: 'Example response when request validation fails or parameters exceed limits'
+      summary: 'Unprocessable Entity - Limit Exceeded'
+      value:
+        errors:
+          - code: 'parameterError'
+            title: 'Unprocessable Entity'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The parameter ids exceeds the maximum allowed limit of 100.'
+    tooManyRequests:
+      description: 'Example response when the rate limit is exceeded'
+      summary: 'Too Many Requests'
+      value:
+        errors:
+          - code: 'quantityLimitsExceeded'
+            title: 'Too Many Requests'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The rate limit of 10 requests per second was exceeded.'
+    notAcceptable:
+      description: 'Example response when the accept header is not acceptable'
+      summary: 'Not Acceptable'
+      value:
+        errors:
+          - code: 'notAcceptable'
+            title: 'Not Acceptable'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'The request''s Accept header doesn''t match a supported media type.'
+    notWritable:
+      description: 'Example response when an internal error occurs that prevents writing data'
+      summary: 'Internal Server Error - Not Writable'
+      value:
+        errors:
+          - code: 'genericServerError'
+            title: 'Internal Server Error'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'An internal error occurred. Please try again later.'
+    generalException:
+      description: 'Example response when an unexpected internal server error occurs'
+      summary: 'Internal Server Error - General Exception'
+      value:
+        errors:
+          - code: 'genericServerError'
+            title: 'Internal Server Error'
+            id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'
+            detail: 'An unexpected error occurred on the server. Please try again later.'
